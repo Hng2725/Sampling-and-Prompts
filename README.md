@@ -1,39 +1,35 @@
 # Advanced MCP Server
 
-MCP Server với tools và prompts cho Claude Desktop.
+MCP Server với 3 tools và 1 prompt cho Claude Desktop.
 
 ## 🚀 Quick Start
 
 ```bash
-# Install
 npm install
-
-# Build TypeScript → JavaScript
 npm run build
-
-# Development mode (live reload)
-npm run dev
 ```
 
-## ⚙️ Cấu hình Claude Desktop
-
-Thêm vào `claude_desktop_config.json`:
+## ⚙️ Claude Desktop Config
 
 ```json
 {
   "mcpServers": {
     "advanced_server": {
       "command": "node",
-      "args": ["C:/Users/..."]
+      "args": ["C:/Users/.../SamplingPrompts/dist/server.js"]
     }
   }
 }
 ```
 
-**Lưu ý:** Có thể dùng `debug-tools.js` thay vì `dist/server.js` nếu muốn log chi tiết hơn.
+## 🛠️ Tools
 
-Sau đó restart Claude Desktop và gõ `/` để sử dụng. (chưa đc)
-
+| Tool | Mô tả | Parameters |
+|------|--------|------------|
+| `hello_world` | Test kết nối | `name` (optional) |
+| `get_current_time` | Lấy thời gian | Không có |
+| `analyze_log_simple` | Phân tích log, đếm lỗi | `raw_log` (bắt buộc) |
+| `analyze_log_sampling` | Phân tích log, đếm lỗi, phần trọng tâm | `raw_log` (bắt buộc), `forcus` (ko bắt buộc) |
 
 ## 🎭 Prompts
 
@@ -46,11 +42,14 @@ Sau đó restart Claude Desktop và gõ `/` để sử dụng. (chưa đc)
 ```
 src/              # TypeScript source
 dist/             # JavaScript build output
-package.json      # Dependencies & scripts
-tsconfig.json     # TypeScript config
+debug-tools.js    # Debug server (optional)
 ```
 
-## ⚠️ Quan trọng
+## ⚠️ Lưu ý
 
-- Sau khi sửa code trong `src/`, phải chạy `npm run build` để update `dist/`
+- Sau khi sửa code trong `src/`, phải chạy `npm run build`
 - MCP Inspector: `npx @modelcontextprotocol/inspector node dist/server.js`
+
+## 🔒 AI Sampling
+
+Tool `ai_analyze_log` có AI Sampling nhưng **Claude Desktop không hỗ trợ** do security restriction. Sampling chỉ work với MCP Inspector hoặc các platform khác (Cline, Continue.dev).

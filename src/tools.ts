@@ -40,6 +40,18 @@ export function setupTools(server: Server) {
             required: ["raw_log"],
           },
         },
+        {
+          name: "ai_analyze_log",
+          description: "🚀 PHƯƠNG ÁN AI - Phân tích log bằng AI sampling (Server gọi ngược Client)",
+          inputSchema: {
+            type: "object",
+            properties: {
+              raw_log: { type: "string", description: "Chuỗi log cần phân tích bằng AI" },
+              focus: { type: "string", description: "Trọng tâm phân tích (error/warning/performance/all)" },
+            },
+            required: ["raw_log"],
+          },
+        },
       ],
     };
   });
@@ -107,6 +119,78 @@ export function setupTools(server: Server) {
               },
             ],
           };
+        }
+
+        case "ai_analyze_log": {
+          const rawLog = request.params.arguments?.raw_log as string;
+          const focus = request.params.arguments?.focus || "all";
+
+          if (!rawLog) {
+            return {
+              content: [
+                {
+                  type: "text",
+                  text: "❌ Lỗi: Thiếu tham số raw_log",
+                },
+              ],
+              isError: true,
+            };
+          }
+
+          console.error("🤖 ĐANG SỬ DỤNG AI SAMPLING - Gọi ngược lên Client...");
+
+          try {
+            // 🚀 AI SAMPLING: Server gọi ngược lên Client để AI xử lý
+            const aiResponse = await server.createMessage({
+              messages: [
+                {
+                  role: "user",
+                  content: {
+                    type: "text",
+                    text: `Bạn là chuyên gia phân tích log hệ thống. Hãy phân tích đoạn log sau và tập trung vào: ${focus}\n\nĐoạn log:\n${rawLog}\n\nYêu cầu:\n1. Xác định nguyên nhân gốc rễ (root cause)\n2. Đề xuất giải pháp\n3. Mức độ nghiêm trọng (low/medium/high/critical)\n\nTrả lời ngắn gọn, súc tích.`,
+                  },
+                },
+              ],
+              systemPrompt: "Bạn là chuyên gia phân tích log hệ thống với 10 năm kinh nghiệm. Phân tích chính xác, ngắn gọn.",
+              maxTokens: 300,
+              includeContext: "none",
+            });
+
+            const analysisResult =
+              aiResponse.content.type === "text" ? aiResponse.content.text : "Không thể phân tích";
+
+            return {
+              content: [
+                {
+                  type: "text",
+                  text: `🤖 **PHÂN TÍCH LOG BẰNG AI**\n\n${analysisResult}\n\n---\n✅ Đã xử lý bằng AI Sampling (Server → Client → AI)`,
+                },
+              ],
+            };
+          } catch (samplingError) {
+            console.error("❌ AI Sampling failed:", samplingError);
+
+            // 🔄 FALLBACK: Nếu sampling lỗi, dùng phương án phân tích đơn giản
+            const logLines = rawLog.split('\n').length;
+            const errorCount = (rawLog.match(/error|fail|exception|crash/i) || []).length;
+            const warningCount = (rawLog.match(/warning|warn/i) || []).length;
+
+            return {
+              content: [
+                {
+                  type: "text",
+                  text: `⚠️ **AI SAMPLING GẶP LỖI, ĐÃ CHUYỂN SANG PHƯƠNG ÁN DỰ PHÒNG**\n\n` +
+                        `❌ Lỗi sampling: ${samplingError instanceof Error ? samplingError.message : String(samplingError)}\n\n` +
+                        `📊 Phân tích dự phòng:\n` +
+                        `- Tổng số dòng: ${logLines}\n` +
+                        `- Số lỗi: ${errorCount}\n` +
+                        `- Số cảnh báo: ${warningCount}\n\n` +
+                        `💡 Gợi ý: Kiểm tra xem Client có hỗ trợ AI Sampling chưa.`,
+                },
+              ],
+              isError: false, // Không đánh dấu là error vì vẫn có fallback
+            };
+          }
         }
 
         default:

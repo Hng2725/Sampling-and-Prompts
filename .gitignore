@@ -1,14 +1,12 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Build output (giữ lại debug-tools.js)
 dist/
 *.js
 *.js.map
 *.d.ts
 *.d.ts.map
-
-# Giữ lại các file JavaScript cần thiết
 !debug-tools.js
 
 # IDE
