@@ -24,7 +24,7 @@ Thêm vào `claude_desktop_config.json`:
   "mcpServers": {
     "advanced_server": {
       "command": "node",
-      "args": ["C:/Users/TraningProject/Week5/SamplingPrompts/dist/server.js"]
+      "args": ["C:/Users/..."]
     }
   }
 }
